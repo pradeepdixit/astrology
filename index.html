@@ -1,0 +1,249 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stock Market Shree Astrology Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="शेयर बाजार ज्योतिष कैलकुलेटर - सटीक VWAP स्तरों और लक्ष्य मूल्य की गणना करें।">
+  <meta name="keywords" content="शेयर बाजार, ज्योतिष, कैलकुलेटर, VWAP, लक्ष्य मूल्य, निवेश, ट्रेडिंग, शेयर मूल्य">
+  <meta name="author" content="Shree Astrology">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+      margin: 10px 0;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      background: #2c3e50;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1a242f;
+    }
+
+    h2 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 24px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    li {
+      margin-bottom: 12px;
+      font-size: 18px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .highlight {
+      font-weight: bold;
+      color: green;
+      font-size: 20px;
+      text-align: right;
+      flex: 1;
+    }
+
+    .highlight-red {
+      font-weight: bold;
+      color: red;
+      font-size: 20px;
+      text-align: right;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 20px;
+      margin-top: 25px;
+      padding: 10px;
+      background-color: #e0f7e9;
+      border-left: 5px solid green;
+      text-align: center;
+    }
+
+    .section-title-red {
+      font-size: 20px;
+      margin-top: 25px;
+      padding: 10px;
+      background-color: #ffe5e5;
+      border-left: 5px solid red;
+      text-align: center;
+    }
+
+    .box {
+      background-color: #f0fdf4;
+      border: 2px solid #22c55e;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 15px 0;
+    }
+
+    .box-red {
+      background-color: #fef2f2;
+      border: 2px solid #ef4444;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 15px 0;
+    }
+
+    .result {
+      text-align: center;
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    label {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px 15px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+
+      li {
+        font-size: 16px;
+      }
+
+      .highlight, .highlight-red {
+        font-size: 18px;
+      }
+
+      .section-title, .section-title-red {
+        font-size: 18px;
+      }
+
+      .result {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Stock Market Shree Astrology Calculator</h2>
+    <label>9:35 AM VWAP Price:</label>
+    <input type="number" id="priceInput" step="any" placeholder="Enter VWAP price...">
+    <button onclick="calculate()">Calculate</button>
+
+    <div class="section-title">Buy Side Levels</div>
+    <div class="box">
+      <ul>
+        <li><span>Buy Above:</span> <span class="highlight" id="field4"></span></li>
+        <li><span>First Target:</span> <span class="highlight" id="field6"></span></li>
+        <li><span>Second Target:</span> <span class="highlight" id="field8"></span></li>
+        <li><span>Third Target:</span> <span class="highlight" id="field10"></span></li>
+      </ul>
+    </div>
+
+    <div class="section-title-red">Sell Side Levels</div>
+    <div class="box-red">
+      <ul>
+        <li><span>Sell Below:</span> <span class="highlight-red" id="fieldDown4"></span></li>
+        <li><span>First Target:</span> <span class="highlight-red" id="fieldDown6"></span></li>
+        <li><span>Second Target:</span> <span class="highlight-red" id="fieldDown8"></span></li>
+        <li><span>Third Target:</span> <span class="highlight-red" id="fieldDown10"></span></li>
+      </ul>
+    </div>
+
+    <div class="result" id="ratioResult"></div>
+  </div>
+
+  <script>
+    function roundToNearestStep(value) {
+      const step = 0.125;
+      return Math.round(value / step) * step;
+    }
+
+    function calculate() {
+      const price = parseFloat(document.getElementById('priceInput').value);
+      if (isNaN(price) || price < 0) {
+        alert("Please enter a valid positive price.");
+        return;
+      }
+
+      const field1 = Math.sqrt(price);
+      const field2 = roundToNearestStep(field1);
+
+      const field3 = field2 + 0.125;
+      const field4 = field3 * field3;
+      const field5 = field3 + 0.125;
+      const field6 = field5 * field5;
+      const field7 = field5 + 0.125;
+      const field8 = field7 * field7;
+      const field9 = field7 + 0.125;
+      const field10 = field9 * field9;
+
+      const downField3 = field2 - 0.125;
+      const downField4 = downField3 * downField3;
+      const downField5 = downField3 - 0.125;
+      const downField6 = downField5 * downField5;
+      const downField7 = downField5 - 0.125;
+      const downField8 = downField7 * downField7;
+      const downField9 = downField7 - 0.125;
+      const downField10 = downField9 * downField9;
+
+      document.getElementById('field4').textContent = field4.toFixed(2);
+      document.getElementById('field6').textContent = field6.toFixed(2);
+      document.getElementById('field8').textContent = field8.toFixed(2);
+      document.getElementById('field10').textContent = field10.toFixed(2);
+
+      document.getElementById('fieldDown4').textContent = downField4.toFixed(2);
+      document.getElementById('fieldDown6').textContent = downField6.toFixed(2);
+      document.getElementById('fieldDown8').textContent = downField8.toFixed(2);
+      document.getElementById('fieldDown10').textContent = downField10.toFixed(2);
+
+      const upRatio = ((field10 - price) / price) * 100;
+      const downRatio = ((price - downField10) / price) * 100;
+
+      const ratioText = `Up Ratio: ${upRatio.toFixed(2)}% | Down Ratio: ${downRatio.toFixed(2)}%`;
+      document.getElementById('ratioResult').textContent = ratioText;
+
+      // Auto-scroll to results
+      document.getElementById('field4').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
