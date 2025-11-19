@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>Stock Market Shree Astrology Calculator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="शेयर बाजार ज्योतिष कैलकुलेटर - सटीक VWAP स्तरों और लक्ष्य मूल्य की गणना करें।">
-  <meta name="keywords" content="शेयर बाजार, ज्योतिष, कैलकुलेटर, VWAP, लक्ष्य मूल्य, निवेश, ट्रेडिंग, शेयर मूल्य">
+  <meta name="description" content="???? ????? ??????? ????????? - ???? VWAP ?????? ?? ?????? ????? ?? ???? ?????">
+  <meta name="keywords" content="???? ?????, ???????, ?????????, VWAP, ?????? ?????, ?????, ????????, ???? ?????">
   <meta name="author" content="Shree Astrology">
   <style>
     * {
@@ -164,11 +164,23 @@
 <body>
   <div class="container">
     <h2>Stock Market Shree Astrology Calculator</h2>
+
+    <label>Timeframe (minutes):</label>
+    <select id="timeframeSelect" aria-label="Select timeframe">
+      <option value="1">1</option>
+      <option value="3">3</option>
+      <option value="5" selected>5 (baseline)</option>
+      <option value="15">15</option>
+      <option value="30">30</option>
+      <option value="45">45</option>
+      <option value="60">60</option>
+    </select>
+
     <label>9:35 AM VWAP Price:</label>
     <input type="number" id="priceInput" step="any" placeholder="Enter VWAP price...">
     <button onclick="calculate()">Calculate</button>
 
-    <div class="section-title">Buy Side Levels</div>
+    <div class="section-title">Buy Side Levels (scaled)</div>
     <div class="box">
       <ul>
         <li><span>Buy Above:</span> <span class="highlight" id="field4"></span></li>
@@ -178,7 +190,7 @@
       </ul>
     </div>
 
-    <div class="section-title-red">Sell Side Levels</div>
+    <div class="section-title-red">Sell Side Levels (scaled)</div>
     <div class="box-red">
       <ul>
         <li><span>Sell Below:</span> <span class="highlight-red" id="fieldDown4"></span></li>
@@ -189,6 +201,8 @@
     </div>
 
     <div class="result" id="ratioResult"></div>
+
+    <div style="margin-top:14px; font-size:13px; color:#555;">(Baseline calculation = 5 minutes. Levels are scaled by <span id="scaleFactor">1</span>�)</div>
   </div>
 
   <script>
@@ -199,44 +213,65 @@
 
     function calculate() {
       const price = parseFloat(document.getElementById('priceInput').value);
-      if (isNaN(price) || price < 0) {
+      const timeframe = parseFloat(document.getElementById('timeframeSelect').value);
+      if (isNaN(price) || price <= 0) {
         alert("Please enter a valid positive price.");
         return;
       }
+      // Scale factor relative to baseline 5 minutes
+      const factor = timeframe / 5;
+      document.getElementById('scaleFactor').textContent = factor.toFixed(2);
 
+      // Original/base calculations (as before)
       const field1 = Math.sqrt(price);
       const field2 = roundToNearestStep(field1);
 
       const field3 = field2 + 0.125;
-      const field4 = field3 * field3;
+      const base_field4 = field3 * field3;
       const field5 = field3 + 0.125;
-      const field6 = field5 * field5;
+      const base_field6 = field5 * field5;
       const field7 = field5 + 0.125;
-      const field8 = field7 * field7;
+      const base_field8 = field7 * field7;
       const field9 = field7 + 0.125;
-      const field10 = field9 * field9;
+      const base_field10 = field9 * field9;
 
       const downField3 = field2 - 0.125;
-      const downField4 = downField3 * downField3;
+      const base_downField4 = downField3 * downField3;
       const downField5 = downField3 - 0.125;
-      const downField6 = downField5 * downField5;
+      const base_downField6 = downField5 * downField5;
       const downField7 = downField5 - 0.125;
-      const downField8 = downField7 * downField7;
+      const base_downField8 = downField7 * downField7;
       const downField9 = downField7 - 0.125;
-      const downField10 = downField9 * downField9;
+      const base_downField10 = downField9 * downField9;
+
+      // Scale distances from the input price by factor
+      function scaleLevel(baseLevel) {
+        const delta = baseLevel - price;
+        return price + delta * factor;
+      }
+
+      const field4 = scaleLevel(base_field4);
+      const field6 = scaleLevel(base_field6);
+      const field8 = scaleLevel(base_field8);
+      const field10 = scaleLevel(base_field10);
+
+      const down4 = scaleLevel(base_downField4);
+      const down6 = scaleLevel(base_downField6);
+      const down8 = scaleLevel(base_downField8);
+      const down10 = scaleLevel(base_downField10);
 
       document.getElementById('field4').textContent = field4.toFixed(2);
       document.getElementById('field6').textContent = field6.toFixed(2);
       document.getElementById('field8').textContent = field8.toFixed(2);
       document.getElementById('field10').textContent = field10.toFixed(2);
 
-      document.getElementById('fieldDown4').textContent = downField4.toFixed(2);
-      document.getElementById('fieldDown6').textContent = downField6.toFixed(2);
-      document.getElementById('fieldDown8').textContent = downField8.toFixed(2);
-      document.getElementById('fieldDown10').textContent = downField10.toFixed(2);
+      document.getElementById('fieldDown4').textContent = down4.toFixed(2);
+      document.getElementById('fieldDown6').textContent = down6.toFixed(2);
+      document.getElementById('fieldDown8').textContent = down8.toFixed(2);
+      document.getElementById('fieldDown10').textContent = down10.toFixed(2);
 
       const upRatio = ((field10 - price) / price) * 100;
-      const downRatio = ((price - downField10) / price) * 100;
+      const downRatio = ((price - down10) / price) * 100;
 
       const ratioText = `Up Ratio: ${upRatio.toFixed(2)}% | Down Ratio: ${downRatio.toFixed(2)}%`;
       document.getElementById('ratioResult').textContent = ratioText;
@@ -244,6 +279,12 @@
       // Auto-scroll to results
       document.getElementById('field4').scrollIntoView({ behavior: 'smooth' });
     }
+
+    // Recalculate when timeframe changes
+    document.getElementById('timeframeSelect').addEventListener('change', function() {
+      const priceVal = document.getElementById('priceInput').value;
+      if (priceVal) calculate();
+    });
   </script>
 </body>
 </html>
